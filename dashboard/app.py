@@ -15,7 +15,10 @@ from style import CSS, INGOT, GOLD, TEAL, LAV, UP, DOWN, id_num, pct, rp, spark,
 
 BULAN_PENUH = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
-st.set_page_config(page_title="Harga emas dan minat beli batangan", page_icon=None, layout="wide")
+from PIL import Image
+
+st.set_page_config(page_title="Harga emas dan minat beli batangan",
+                   page_icon=Image.open(Path(__file__).resolve().parent / "favicon.png"), layout="wide")
 st.markdown(CSS, unsafe_allow_html=True)
 CFG = {"displayModeBar": False}
 
