@@ -1,4 +1,3 @@
-"""Pembuat grafik Plotly. Semua angka berasal dari DataFrame hasil query DWH."""
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -14,7 +13,6 @@ def hero_chart(t):
         fig.add_annotation(x=x0 + (x1 - x0) / 2, y=1, yref="paper", text=nama, showarrow=False, yanchor="top",
                            font=dict(size=11, color=BAND_TEXT.get(nama, MUTED)))
     yv = t["harga_rata2"] / 1e6
-    # pendar emas di bawah garis utama
     fig.add_trace(go.Scatter(x=t["tanggal_awal"], y=yv, mode="lines", line=dict(color="rgba(240,199,102,0.16)", width=11),
                              hoverinfo="skip", showlegend=False))
     yoy = t["harga_naik_yoy_pct"].apply(lambda v: "belum ada pembanding" if pd.isna(v) else pct(v))
@@ -37,11 +35,12 @@ def hero_chart(t):
         font=dict(color=TEXT, size=12), x=0, y=1.13))
     fig = theme(fig, height=430, legend=False)
     fig.update_layout(margin=dict(l=4, r=8, t=52, b=4))
+    fig.update_xaxes(minallowed=t["tanggal_awal"].min() - pd.DateOffset(months=1),
+                    maxallowed=t["tanggal_awal"].max() + pd.DateOffset(months=3))
     return fig
 
 
 def mini_area(h):
-    """Grafik mini harga harian (tanpa sumbu) untuk bagian hero."""
     y = h["harga_akhir"] / 1e6
     fig = go.Figure(go.Scatter(
         x=h["tanggal"], y=y, mode="lines", line=dict(color="#F0C766", width=2.4), fill="tozeroy",

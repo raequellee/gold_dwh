@@ -1,4 +1,3 @@
-"""Insight otomatis dari data terfilter: apa yang terjadi, dugaan penyebab, dampak, rekomendasi."""
 import numpy as np
 from style import GOLD, TEAL, LAV, id_num, pct, rp
 
@@ -11,14 +10,12 @@ def _porsi(df):
 def build(t):
     first, last = t.iloc[0], t.iloc[-1]
     out = []
-    # 1. Harga
     naik = (last["harga_rata2"] / first["harga_rata2"] - 1) * 100
     arah = "naik" if naik >= 0 else "turun"
     out.append(dict(c=GOLD, judul="Harga emas", apa=f"Harga rata-rata {arah} {pct(abs(naik), 0)}, dari {rp(first['harga_rata2'])} ({first['kuartal_label']}) ke {rp(last['harga_rata2'])} ({last['kuartal_label']}).",
                     mengapa="Dugaan: ketidakpastian ekonomi mendorong emas dipakai sebagai lindung nilai.",
                     dampak="Modal yang tertahan di stok ikut membesar, dan risiko selisih harga antar kuartal makin tinggi.",
                     saran="Tetapkan batas modal stok per kuartal dan tinjau pembelian bila kenaikan tahunan melewati 30% (usulan ambang)."))
-    # 2. Porsi batangan
     if len(t) >= 8:
         a, b, ket = _porsi(t.head(4)), _porsi(t.tail(4)), f"{t.iloc[0]['kuartal_label']}-{t.iloc[3]['kuartal_label']} ke {t.iloc[-4]['kuartal_label']}-{last['kuartal_label']}"
         ta, tb = t.head(4)["perhiasan_ton"].sum(), t.tail(4)["perhiasan_ton"].sum()
@@ -32,7 +29,6 @@ def build(t):
                     mengapa="Dugaan: saat harga tinggi, pembeli memilih emas sebagai investasi, sedangkan perhiasan menambah ongkos pembuatan.",
                     dampak="Stok perhiasan berisiko menumpuk, sementara batangan bisa cepat habis.",
                     saran="Geser komposisi stok bertahap ke batangan dan pertahankan perhiasan pilihan yang laku."))
-    # 3. Hubungan
     if len(t) >= 8:
         r = float(np.corrcoef(t["harga_rata2"], t["porsi_batangan_pct"])[0, 1])
         kuat = "lemah" if abs(r) < 0.3 else ("sedang" if abs(r) < 0.6 else "kuat")

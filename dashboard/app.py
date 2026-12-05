@@ -1,4 +1,3 @@
-"""Dashboard BI Toko Emas Nusantara. Jalankan dari folder proyek:  streamlit run dashboard/app.py"""
 import sys
 from pathlib import Path
 
@@ -20,18 +19,16 @@ st.set_page_config(page_title="Harga emas dan minat beli batangan", page_icon=No
 st.markdown(CSS, unsafe_allow_html=True)
 CFG = {"displayModeBar": False}
 
-# ---------- Data dari Data Warehouse ----------
 try:
     tren_all = queries.load_tren()
     harian_all = queries.load_harian()
-except Exception as exc:  # noqa: BLE001
+except Exception as exc:  
     st.error("Dashboard belum bisa membaca Data Warehouse.")
     st.write("Pastikan PostgreSQL berjalan, ETL sudah dijalankan (`python run_etl.py`), dan isi `.env` benar.")
     st.caption(f"Detail teknis: {exc}")
     st.stop()
 
-# ---------- Header: nama toko di kiri, menu di kanan ----------
-admin = st.query_params.get("admin") == "1"   # halaman validasi hanya muncul lewat alamat ?admin=1 (untuk demo ke dosen)
+admin = st.query_params.get("admin") == "1"   
 labels = ["Ringkasan", "Simulasi emas", "Pola musiman", "Proyeksi tren", "Stok toko", "Detail harian"] + (["Validasi data"] if admin else [])
 cur_nav = st.session_state.get("nav") or "Ringkasan"
 idx = labels.index(cur_nav) + 1 if cur_nav in labels else 1
@@ -46,7 +43,6 @@ with c_nav:
 st.markdown('<div class="navline"></div>', unsafe_allow_html=True)
 
 
-# ---------- Halaman Ringkasan (judul, harga terakhir, filter, dan KPI ada di sini saja) ----------
 def tab_ringkasan():
     st.markdown('<h1 class="hl">Tren Harga Emas dan Minat Beli Batangan</h1>', unsafe_allow_html=True)
 
@@ -79,6 +75,7 @@ def tab_ringkasan():
   <div style="margin-top:1.1rem;font-size:.95rem">Harga sekarang <b>{id_num(abs(dari_puncak), 1)}% {'di bawah' if dari_puncak <= 0 else 'di atas'}</b> puncak 1 tahun dan berada di <b>{id_num(pos, 0)}%</b> dari rentangnya.</div>
 </div>""", unsafe_allow_html=True)
 
+    st.markdown('<div class="ps" style="margin:.2rem 0 .3rem">Pilih periode pasar dan rentang tahun di bawah ini. Semua kartu dan grafik setelahnya ikut berubah.</div>', unsafe_allow_html=True)
     periode_list = tren_all.sort_values("periode_pasar_key")["nama_periode"].unique().tolist()
     f1, f2 = st.columns([3, 2], gap="large")
     with f1:
@@ -132,7 +129,7 @@ def tab_ringkasan():
                 st.session_state["last_click"] = q
                 st.session_state["dd_pick"] = q
                 st.toast(f"{q} dipilih. Buka menu Detail harian.")
-    except Exception:  # noqa: BLE001
+    except Exception:  
         pass
 
     c1, c2 = st.columns([2, 3], gap="medium")
@@ -162,14 +159,12 @@ def tab_ringkasan():
     st.markdown('<div class="ph" style="margin-top:1rem">Insight dan rekomendasi</div>'
                 '<div class="ps" style="margin-bottom:.6rem">Dihitung otomatis dari data pada filter yang aktif.</div>', unsafe_allow_html=True)
     cards = insights.build(t)
-    # satu grid HTML supaya semua kartu sama tinggi
     st.markdown('<div class="igrid">' + "".join(insights.card(c) for c in cards) + '</div>', unsafe_allow_html=True)
 
 
 if page == "Ringkasan":
     tab_ringkasan()
 
-# ---------- Simulasi emas ----------
 if page == "Simulasi emas":
     st.markdown('<div class="ph">Seandainya kamu membeli emas dari dulu</div>'
                 '<div class="ps">Hitung nilai emas hari ini berdasarkan harga Antam historis dari data warehouse.</div>', unsafe_allow_html=True)
@@ -206,7 +201,6 @@ if page == "Simulasi emas":
             st.plotly_chart(extras.sim_chart(sim), width="stretch", config=CFG)
     st.caption("Simulasi historis memakai satu harga Antam per hari, tanpa selisih harga jual-beli, biaya, dan pajak. Ini bukan prediksi dan bukan saran investasi.")
 
-# ---------- Pola musiman ----------
 if page == "Pola musiman":
     mc = extras.monthly_changes(harian_all)
     st.markdown('<div class="ph">Bulan apa harga emas cenderung naik?</div>'
@@ -229,7 +223,6 @@ if page == "Pola musiman":
 <p><b>Dampak.</b> Rata-rata bisa terdorong beberapa lonjakan ekstrem di tahun tertentu, jadi baca sebagai kecenderungan, bukan kepastian.</p>
 <p><b>Rekomendasi.</b> Jadikan sebagai bahan pertimbangan waktu belanja stok, bukan satu-satunya dasar keputusan.</p></div>""", unsafe_allow_html=True)
 
-# ---------- Proyeksi tren ----------
 if page == "Proyeksi tren":
     st.markdown('<div class="ph">Proyeksi tren harga emas</div>'
                 '<div class="ps">Garis tren dari rata-rata harga bulanan, diteruskan ke depan. Ini perluasan tren, bukan ramalan.</div>', unsafe_allow_html=True)
@@ -242,7 +235,7 @@ if page == "Proyeksi tren":
                                    format_func=lambda v: f"{v} bulan", key="prj_horizon")
         pred, laju, hist = forecast.fit_forecast(ser, window, horizon)
         akhir_p = pred.iloc[-1]
-        bln = lambda ts: f"{BULAN_PENUH[ts.month - 1]} {ts.year}"  # noqa: E731
+        bln = lambda ts: f"{BULAN_PENUH[ts.month - 1]} {ts.year}"  
         st.markdown(f"""
 <div class="sgrid">
   <div class="kc" style="--a:{GOLD}"><div class="l">Rata-rata {bln(ser.index[-1])}</div><div class="v">{rp(ser.iloc[-1])}</div><div class="d">bulan terakhir yang datanya lengkap</div></div>
@@ -269,7 +262,6 @@ if page == "Proyeksi tren":
 <p><b>Rekomendasi.</b> Pakai untuk menyusun tahap belanja stok (beli bertahap), dan perbarui proyeksi tiap bulan setelah data baru masuk.</p></div>""", unsafe_allow_html=True)
     st.caption("Metode: random walk dengan drift pada log rata-rata harga bulanan (drift = rata-rata pertumbuhan bulanan), pita dari variasi bulanan. Bukan ramalan dan bukan saran investasi.")
 
-# ---------- Stok toko ----------
 if page == "Stok toko":
     st.markdown('<div class="ph">Usulan komposisi stok untuk toko</div>'
                 '<div class="ps">Atur modal stok, lihat usulan pembagian batangan dan perhiasan berdasarkan minat beli terbaru.</div>', unsafe_allow_html=True)
@@ -284,7 +276,6 @@ if page == "Stok toko":
         p_lalu = insights._porsi(tren_all.tail(8).head(4))
         harga_now = float(harian_all.iloc[-1]["harga_akhir"])
         alok_b, alok_p = modal_stok * p_usul / 100, modal_stok * (100 - p_usul) / 100
-        # Status harga dari DATA HARIAN TERBARU (bukan kuartal terakhir WGC yang sudah tertinggal)
         last_h = harian_all.iloc[-1]
         ref_y = harian_all[harian_all["tanggal"] >= last_h["tanggal"] - pd.DateOffset(years=1)].iloc[0]
         ref_3 = harian_all[harian_all["tanggal"] >= last_h["tanggal"] - pd.DateOffset(months=3)].iloc[0]
@@ -311,7 +302,6 @@ if page == "Stok toko":
                 f'<p>Usulan ini sederhana: porsi batangan mengikuti pergeseran minat beli nasional (data World Gold Council sampai {tren_all.iloc[-1]["kuartal_label"]}) dan belum memakai data penjualan toko sendiri. '
                 f'Status harga dihitung dari data harian terakhir. Ambang waspada {ambang}% adalah usulan awal yang bisa disesuaikan.</p></div>', unsafe_allow_html=True)
 
-# ---------- Detail harian ----------
 if page == "Detail harian":
     st.markdown('<div class="ph">Telusuri harga per hari</div><div class="ps">Pilih kuartal, lalu lihat pergerakan harga hariannya.</div>', unsafe_allow_html=True)
     kuartal_opsi = harian_all["kuartal_label"].drop_duplicates().tolist()
@@ -339,7 +329,6 @@ if page == "Detail harian":
         st.dataframe(berubah[["tanggal", "harga_awal", "harga_akhir", "harga_tertinggi", "harga_terendah", "jumlah_update"]]
                      .assign(tanggal=lambda d: d["tanggal"].dt.strftime("%d %b %Y")), hide_index=True, width="stretch")
 
-# ---------- Validasi data (hanya ?admin=1) ----------
 if admin and page == "Validasi data":
     st.markdown('<div class="ph">Dari sumber sampai dashboard</div>'
                 '<div class="ps">Angka di dashboard ini dibaca dari schema dw, bukan dari file mentah.</div>', unsafe_allow_html=True)

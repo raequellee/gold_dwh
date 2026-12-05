@@ -1,4 +1,3 @@
-"""Tema visual v2: emas berpendar di atas tinta malam. Format angka Indonesia, CSS, dan elemen SVG kecil."""
 import pandas as pd
 
 GOLD, TEAL, LAV = "#D9A441", "#3CC0B0", "#9A9BC4"
@@ -29,7 +28,6 @@ def tgl_id(d):
 
 
 def spark(values, color, w=118, h=36):
-    """Sparkline SVG kecil dari deret angka."""
     vs = [float(v) for v in values if not pd.isna(v)]
     if len(vs) < 2:
         return ""
@@ -130,6 +128,16 @@ div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] { background:
 .st-key-nav button * { color: #B9C2D6 !important; transition: color .15s ease; }
 .st-key-nav button:hover * { color: #FFFFFF !important; }
 .navline { height: 2px; margin: .3rem 0 -.6rem; background: rgba(217,164,65,.35); }
+.kgrid .kc { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6rem; align-items: end; }
+.kgrid .kc .l, .kgrid .kc .v { grid-column: 1 / -1; }
+.kgrid .kc .d { grid-column: 1; max-width: none; }
+.kgrid .kc .sp { position: static; grid-column: 2; }
+@media (max-width: 800px) {
+  .kgrid .kc .d { grid-column: 1 / -1; }
+  .kgrid .kc .sp { grid-column: 1 / -1; justify-self: end; margin-top: .4rem; }
+}
+[data-testid="stMetric"] *, [data-testid="stCaptionContainer"] * { font-family: 'DM Sans', system-ui, sans-serif; }
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * { font-family: 'Sora', sans-serif !important; font-weight: 700; font-size: 1.7rem; letter-spacing: -.02em; }
 </style>
 """
 CSS = (_CSS.replace("__INK__", INK).replace("__MUTED__", MUTED).replace("__LINE__", LINE)

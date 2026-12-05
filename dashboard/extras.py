@@ -1,13 +1,10 @@
-"""Fitur interaktif tambahan: simulasi emas, pola musiman, usulan stok. Semua dihitung dari data DWH."""
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from style import GOLD, TEAL, LAV, MUTED, TEXT, LINE, UP, DOWN, BULAN, theme, rp, pct, id_num
 
 
-# ---------- Simulasi emas ----------
 def simulate(h, start, nominal, monthly):
-    """Simulasi beli emas pada harga Antam historis (harga akhir hari). Tanpa selisih jual-beli, biaya, dan pajak."""
     d = h[h["tanggal"] >= pd.Timestamp(start)].reset_index(drop=True)
     if d.empty:
         return None
@@ -36,7 +33,6 @@ def sim_chart(s):
     return theme(fig, height=380)
 
 
-# ---------- Pola musiman ----------
 def monthly_changes(harian):
     m = harian.assign(ym=harian["tanggal"].dt.to_period("M")).groupby("ym")["harga_akhir"].last()
     chg = m.pct_change() * 100
@@ -73,7 +69,6 @@ def season_bar(g):
     return theme(fig, height=300, legend=False)
 
 
-# ---------- Usulan stok ----------
 def alloc_bar(p_lalu, p_usul):
     fig = go.Figure()
     fig.add_trace(go.Bar(y=["Setahun lalu", "Usulan sekarang"], x=[100 - p_lalu, 100 - p_usul], orientation="h", name="Perhiasan",

@@ -1,4 +1,3 @@
-"""Akses data dashboard: HANYA membaca schema dw (dan log audit bila role mengizinkan)."""
 import os
 import sys
 from pathlib import Path
@@ -10,7 +9,6 @@ import psycopg2
 import streamlit as st
 from config import DB
 
-# Dashboard sebaiknya memakai role read-only (analis). Bila tidak diisi, memakai kredensial ETL.
 DB_DASH = {**DB,
            "user": os.getenv("DASH_PGUSER", DB["user"]),
            "password": os.getenv("DASH_PGPASSWORD", DB["password"])}
@@ -92,5 +90,5 @@ def load_optional(kind):
     """Staging/audit boleh gagal dibaca bila role dashboard dibatasi (least privilege)."""
     try:
         return _query(SQL_STAGING if kind == "staging" else SQL_AUDIT)
-    except Exception:  # noqa: BLE001
+    except Exception:  
         return None

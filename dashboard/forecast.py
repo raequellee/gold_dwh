@@ -1,6 +1,3 @@
-"""Proyeksi tren harga emas: random walk dengan drift pada log rata-rata harga bulanan, dengan pita dari variasi bulanan.
-
-Bukan regresi: drift = rata-rata pertumbuhan bulanan pada jendela terpilih."""
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -8,7 +5,6 @@ from style import GOLD, theme
 
 
 def monthly_series(harian):
-    """Rata-rata harga akhir per bulan. Bulan terakhir dibuang bila datanya belum penuh."""
     s = harian.set_index("tanggal")["harga_akhir"].astype(float).resample("MS").mean().dropna()
     last_day = harian["tanggal"].max()
     if last_day != last_day + pd.offsets.MonthEnd(0):
@@ -17,14 +13,13 @@ def monthly_series(harian):
 
 
 def fit_forecast(s, window, horizon):
-    """Teruskan tren dari titik data terakhir: rata-rata pertumbuhan bulanan (drift) pada `window` bulan terakhir."""
     hist = s.iloc[-window:]
     y = np.log(hist.values)
-    r = np.diff(y)                       # perubahan log harga tiap bulan
+    r = np.diff(y)                       
     drift, vol = r.mean(), r.std(ddof=1)
     h = np.arange(1, horizon + 1, dtype=float)
-    mid = y[-1] + drift * h              # mulai dari titik data terakhir
-    se = vol * np.sqrt(h)                # makin jauh makin lebar
+    mid = y[-1] + drift * h              
+    se = vol * np.sqrt(h)                
     idx = pd.date_range(s.index[-1] + pd.offsets.MonthBegin(1), periods=horizon, freq="MS")
     pred = pd.DataFrame({"tanggal": idx, "mid": np.exp(mid), "lo": np.exp(mid - 1.96 * se), "hi": np.exp(mid + 1.96 * se)})
     laju = (np.exp(drift) - 1) * 100
@@ -32,7 +27,6 @@ def fit_forecast(s, window, horizon):
 
 
 def backtest(s, window, steps=6):
-    """Uji mundur: latih sampai `steps` bulan sebelum data terakhir, bandingkan dengan harga sebenarnya."""
     train, test = s.iloc[:-steps], s.iloc[-steps:]
     if len(train) < window:
         return None
@@ -41,9 +35,6 @@ def backtest(s, window, steps=6):
 
 
 def backtest_rolling(s, window, steps=6, n_origin=60):
-    """Uji mundur bergulir: ulangi proyeksi `steps` bulan dari banyak titik asal (60 bulan terakhir).
-    Membandingkan galat model dengan patokan sederhana 'harga tetap', dan mengukur seberapa sering harga
-    sebenarnya masuk pita perkiraan."""
     m_model, m_naif, cover = [], [], []
     for i in range(len(s) - steps - n_origin + 1, len(s) - steps + 1):
         train, test = s.iloc[:i], s.iloc[i:i + steps].values
